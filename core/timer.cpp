@@ -3,48 +3,44 @@
 #include "coroutine.h"
 
 
-int Timer_Manager::add_timer(Time_Event * time_event)
+int timer_manager_t::add_timer(timer_event_t* time_ev)
 {
     
-    if(time_event->in_heap == true)
-        remove_timer(time_event);
+    if(time_ev->in_heap == true)
+        remove_timer(time_ev);
     else 
-        time_event->in_heap = true;
+        time_ev->in_heap = true;
     
-    m_min_heap.push(time_event);
-    
+    m_min_heap.push(time_ev);
     return 0;
 }
 
 
-int Timer_Manager::del_timer(Time_Event *time_event)
+int timer_manager_t::del_timer(timer_event_t* time_ev)
 {
-    if(time_event == NULL)
+    if(time_ev == NULL)
         return -1;
 
-    remove_timer(time_event);
-    delete time_event;
+    remove_timer(time_ev);
+    delete time_ev;
     
     return 0;
 }
 
-int  Timer_Manager::remove_timer(Time_Event * time_event)
+int  timer_manager_t::remove_timer(timer_event_t* time_ev)
 {
-    return m_min_heap.remove(time_event);
+    return m_min_heap.remove(time_ev);
 }
 
 
-void Timer_Manager::check_expired()
+void timer_manager_t::check_expired()
 {
 
-    ////LOG_DEBUG("min_heap.size=%d", m_min_heap.size());
     while (m_min_heap.size() > 0)
     {
         
-        Time_Event *top_timer = m_min_heap.top();       
+        timer_event_t *top_timer = m_min_heap.top();       
         if (top_timer->ms_time() < time_now()){
-
-            //LOG_DEBUG("timeout need exec\n");
             top_timer->run();
         }
         else
@@ -61,18 +57,18 @@ void Timer_Manager::check_expired()
     return;
 }
 
-long Timer_Manager::get_mix_time()
+long timer_manager_t::get_mix_time()
 {
     return  m_min_heap.top()->ms_time();
      
 }
 
-int Timer_Manager::size()
+int timer_manager_t::size()
 {
     return m_min_heap.size();
 }
 
-bool Timer_Manager::empty()
+bool timer_manager_t::empty()
 {
     return m_min_heap.size() == 0;
 }
